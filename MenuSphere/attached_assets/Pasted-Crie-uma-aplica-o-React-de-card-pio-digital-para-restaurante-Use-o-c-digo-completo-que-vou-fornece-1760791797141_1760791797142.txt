@@ -1,0 +1,318 @@
+Crie uma aplicação React de cardápio digital para restaurante. Use o código completo que vou fornecer abaixo.
+
+INSTRUÇÕES:
+1. Crie um projeto React com Tailwind CSS
+2. Instale a biblioteca lucide-react para os ícones
+3. Substitua o conteúdo do App.jsx/App.tsx pelo código que forneci abaixo
+4. Configure o Tailwind CSS corretamente
+5. Certifique-se que tudo está funcionando perfeitamente
+
+CÓDIGO COMPLETO DO APP.JSX:
+
+import React, { useState } from 'react';
+import { ShoppingCart, Plus, Minus, Trash2, Send } from 'lucide-react';
+
+const CardapioDigital = () => {
+  const [carrinho, setCarrinho] = useState([]);
+  const [mostrarCarrinho, setMostrarCarrinho] = useState(false);
+  const [mostrarModalMesa, setMostrarModalMesa] = useState(false);
+  const [numeroMesa, setNumeroMesa] = useState('');
+
+  const menu = {
+    lanches: [
+      { id: 1, nome: 'X-Burger Clássico', descricao: 'Hambúrguer, queijo, alface, tomate e maionese especial', preco: 18.00 },
+      { id: 2, nome: 'X-Bacon', descricao: 'Hambúrguer, bacon crocante, queijo e molho barbecue', preco: 22.00 },
+      { id: 3, nome: 'X-Tudo', descricao: 'Hambúrguer duplo, bacon, ovo, queijo, presunto, salada completa', preco: 28.00 },
+      { id: 4, nome: 'Veggie Burger', descricao: 'Hambúrguer de grão de bico, queijo, alface e molho tahine', preco: 20.00 }
+    ],
+    porcoes: [
+      { id: 5, nome: 'Batata Frita (500g)', descricao: 'Batatas sequinhas com sal e orégano', preco: 15.00 },
+      { id: 6, nome: 'Onion Rings (400g)', descricao: 'Anéis de cebola empanados e fritos, com molho especial', preco: 18.00 },
+      { id: 7, nome: 'Frango à Passarinho (600g)', descricao: 'Pedaços de frango frito com alho e limão', preco: 32.00 },
+      { id: 8, nome: 'Calabresa Acebolada (500g)', descricao: 'Calabresa artesanal com cebola caramelizada', preco: 28.00 }
+    ],
+    bebidas: [
+      { id: 9, nome: 'Refrigerante Lata (350ml)', descricao: 'Coca-Cola, Guaraná, Sprite ou Fanta', preco: 6.00 },
+      { id: 10, nome: 'Suco Natural (500ml)', descricao: 'Laranja, limão, maracujá ou morango', preco: 10.00 },
+      { id: 11, nome: 'Água Mineral (500ml)', descricao: 'Com ou sem gás', preco: 4.00 },
+      { id: 12, nome: 'Cerveja Long Neck', descricao: 'Heineken, Stella ou Budweiser', preco: 9.00 }
+    ],
+    sobremesas: [
+      { id: 13, nome: 'Brownie com Sorvete', descricao: 'Brownie de chocolate quente com sorvete de creme', preco: 14.00 },
+      { id: 14, nome: 'Petit Gateau', descricao: 'Bolinho de chocolate com recheio cremoso e sorvete', preco: 16.00 },
+      { id: 15, nome: 'Sorvete (2 bolas)', descricao: 'Chocolate, morango, creme ou flocos', preco: 12.00 }
+    ]
+  };
+
+  const adicionarAoCarrinho = (item) => {
+    const itemExistente = carrinho.find(i => i.id === item.id);
+    
+    if (itemExistente) {
+      setCarrinho(carrinho.map(i => 
+        i.id === item.id ? { ...i, quantidade: i.quantidade + 1 } : i
+      ));
+    } else {
+      setCarrinho([...carrinho, { ...item, quantidade: 1 }]);
+    }
+  };
+
+  const removerDoCarrinho = (id) => {
+    const item = carrinho.find(i => i.id === id);
+    if (item.quantidade > 1) {
+      setCarrinho(carrinho.map(i => 
+        i.id === id ? { ...i, quantidade: i.quantidade - 1 } : i
+      ));
+    } else {
+      setCarrinho(carrinho.filter(i => i.id !== id));
+    }
+  };
+
+  const removerItemCompleto = (id) => {
+    setCarrinho(carrinho.filter(i => i.id !== id));
+  };
+
+  const calcularTotal = () => {
+    return carrinho.reduce((total, item) => total + (item.preco * item.quantidade), 0);
+  };
+
+  const abrirModalMesa = () => {
+    if (carrinho.length === 0) {
+      alert('❌ Adicione itens ao carrinho antes de enviar o pedido!');
+      return;
+    }
+    setMostrarModalMesa(true);
+  };
+
+  const confirmarPedido = () => {
+    if (!numeroMesa || numeroMesa.trim() === '') {
+      alert('⚠️ Por favor, informe o número da mesa!');
+      return;
+    }
+
+    const pedidoTexto = carrinho.map(item => 
+      `${item.quantidade}x ${item.nome} - R$ ${(item.preco * item.quantidade).toFixed(2)}`
+    ).join('\n');
+    
+    const total = calcularTotal();
+    const dataHora = new Date().toLocaleString('pt-BR');
+    
+    const mensagemWhatsApp = `🆕 *NOVO PEDIDO*
+
+🪑 *MESA: ${numeroMesa}*
+⏰ ${dataHora}
+
+📋 *ITENS:*
+${pedidoTexto}
+
+━━━━━━━━━━━━━━━━
+💰 *TOTAL: R$ ${total.toFixed(2)}*`;
+
+    const telefoneWhatsApp = '5519994595570';
+    const urlWhatsApp = `https://wa.me/${telefoneWhatsApp}?text=${encodeURIComponent(mensagemWhatsApp)}`;
+    
+    window.open(urlWhatsApp, '_blank');
+    
+    alert(`✅ PEDIDO ENVIADO!
+
+Você será redirecionado para o WhatsApp para confirmar o pedido.
+
+🪑 Mesa: ${numeroMesa}
+💰 Total: R$ ${total.toFixed(2)}`);
+    
+    setCarrinho([]);
+    setMostrarCarrinho(false);
+    setMostrarModalMesa(false);
+    setNumeroMesa('');
+  };
+
+  const categorias = [
+    { nome: 'Lanches', emoji: '🍔', items: menu.lanches },
+    { nome: 'Porções', emoji: '🍟', items: menu.porcoes },
+    { nome: 'Bebidas', emoji: '🥤', items: menu.bebidas },
+    { nome: 'Sobremesas', emoji: '🍰', items: menu.sobremesas }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-600 to-purple-900 pb-24">
+      <div className="bg-gradient-to-r from-pink-500 to-red-500 text-white p-6 sticky top-0 z-10 shadow-lg">
+        <h1 className="text-3xl font-bold text-center">🍔 Sabor & Cia</h1>
+        <p className="text-center text-sm opacity-90 mt-1">Cardápio Digital</p>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        {categorias.map((categoria) => (
+          <div key={categoria.nome} className="mb-8">
+            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <span>{categoria.emoji}</span>
+              {categoria.nome}
+            </h2>
+            
+            <div className="space-y-3">
+              {categoria.items.map((item) => (
+                <div key={item.id} className="bg-white rounded-xl p-4 shadow-lg">
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg text-gray-800">{item.nome}</h3>
+                      <p className="text-sm text-gray-600 mt-1">{item.descricao}</p>
+                      <p className="text-2xl font-bold text-red-500 mt-2">
+                        R$ {item.preco.toFixed(2)}
+                      </p>
+                    </div>
+                    
+                    <button
+                      onClick={() => adicionarAoCarrinho(item)}
+                      className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-2 hover:from-green-600 hover:to-green-700 transition-all shadow-md"
+                    >
+                      <Plus size={20} />
+                      Adicionar
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {carrinho.length > 0 && (
+        <button
+          onClick={() => setMostrarCarrinho(!mostrarCarrinho)}
+          className="fixed bottom-6 right-6 bg-gradient-to-r from-purple-600 to-purple-700 text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform z-20"
+        >
+          <div className="relative">
+            <ShoppingCart size={28} />
+            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
+              {carrinho.reduce((total, item) => total + item.quantidade, 0)}
+            </span>
+          </div>
+        </button>
+      )}
+
+      {mostrarCarrinho && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-end justify-center z-30">
+          <div className="bg-white w-full max-w-4xl rounded-t-3xl p-6 max-h-[80vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold text-gray-800">🛒 Seu Pedido</h2>
+              <button
+                onClick={() => setMostrarCarrinho(false)}
+                className="text-gray-500 hover:text-gray-700 text-2xl"
+              >
+                ✕
+              </button>
+            </div>
+
+            {carrinho.length === 0 ? (
+              <p className="text-gray-500 text-center py-8">Carrinho vazio</p>
+            ) : (
+              <>
+                <div className="space-y-3 mb-6">
+                  {carrinho.map((item) => (
+                    <div key={item.id} className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-800">{item.nome}</h3>
+                        <p className="text-sm text-gray-600">R$ {item.preco.toFixed(2)} cada</p>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => removerDoCarrinho(item.id)}
+                          className="bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200"
+                        >
+                          <Minus size={18} />
+                        </button>
+                        
+                        <span className="font-bold text-lg w-8 text-center">{item.quantidade}</span>
+                        
+                        <button
+                          onClick={() => adicionarAoCarrinho(item)}
+                          className="bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200"
+                        >
+                          <Plus size={18} />
+                        </button>
+                        
+                        <button
+                          onClick={() => removerItemCompleto(item.id)}
+                          className="bg-gray-200 text-gray-600 p-2 rounded-lg hover:bg-gray-300 ml-2"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                        
+                        <span className="font-bold text-lg text-purple-600 ml-3 min-w-[80px] text-right">
+                          R$ {(item.preco * item.quantidade).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <span className="text-xl font-bold text-gray-800">Total:</span>
+                    <span className="text-3xl font-bold text-purple-600">
+                      R$ {calcularTotal().toFixed(2)}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={abrirModalMesa}
+                    className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 hover:from-green-600 hover:to-green-700 transition-all shadow-lg"
+                  >
+                    <Send size={24} />
+                    Enviar Pedido para Cozinha
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {mostrarModalMesa && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-40 p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl">
+            <h2 className="text-2xl font-bold text-gray-800 mb-2 text-center">🪑 Qual é sua mesa?</h2>
+            <p className="text-gray-600 text-center mb-6">Informe o número da mesa para continuar</p>
+            
+            <input
+              type="text"
+              value={numeroMesa}
+              onChange={(e) => setNumeroMesa(e.target.value)}
+              placeholder="Digite o número da mesa"
+              className="w-full border-2 border-purple-300 rounded-lg p-4 text-2xl text-center font-bold focus:border-purple-500 focus:outline-none mb-6"
+              autoFocus
+            />
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setMostrarModalMesa(false);
+                  setNumeroMesa('');
+                }}
+                className="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-all"
+              >
+                Cancelar
+              </button>
+              
+              <button
+                onClick={confirmarPedido}
+                className="flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg"
+              >
+                Confirmar Pedido
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CardapioDigital;
+
+IMPORTANTE:
+- Certifique-se que o Tailwind está configurado corretamente
+- Instale lucide-react
+- O código deve funcionar perfeitamente no navegador
+- Todos os botões devem ser clicáveis
+- O WhatsApp deve abrir com a mensagem formatada
+- A aplicação deve ser 100% responsiva
